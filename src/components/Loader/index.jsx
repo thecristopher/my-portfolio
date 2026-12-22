@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import PixelAvatar from "../PixelAvatar";
-import { markPageReady } from "../../lib/pageReady";
 import { easeOutExpo, pixelSteps } from "../../lib/motion";
 import { coinCount, irisMask, irisReach, loadingLine, percentDone, trackAll } from "./actions";
 import { preloadTasks } from "./preload";
@@ -34,21 +33,6 @@ const useLoading = () => {
   }, []);
 
   return { percent, isLoaded };
-};
-
-// the page underneath stays put while the loader is up, and opens at the top, where the Hero is
-const useHeldPage = (isHeld) => {
-  useEffect(() => {
-    if (!isHeld) return undefined;
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = previous;
-    };
-  }, [isHeld]);
 };
 
 // a gold coin a few pixels wide, spinning on its edge like the ones a block spits out
@@ -141,7 +125,6 @@ const useCurtain = ({ isLoaded, prefersReducedMotion, avatarRef }) => {
     if (opened.current) return;
     opened.current = true;
     center.current = irisCenter(avatarRef);
-    markPageReady();
     setPhase("opening");
     if (prefersReducedMotion) {
       setTimeout(() => setPhase("gone"), CROSSFADE_MS);
@@ -173,29 +156,36 @@ const useCurtain = ({ isLoaded, prefersReducedMotion, avatarRef }) => {
  * The "Press Start" screen: it downloads everything the page shows, the pixel me runs the bar while a coin counter
  * ticks the percent, and at 100% he throws his combo and the screen opens in an iris onto the Hero.
  */
-const Loader = () => {
+const Loader = ({ onClose }) => {
+  const dialogRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const avatarRef = useRef(null);
   const { percent, isLoaded } = useLoading();
   const shown = useSpring(0, { stiffness: 140, damping: 24 });
-  const { phase, radius, center, open, onHit } = useCurtain({ isLoaded, prefersReducedMotion, avatarRef });
+  const { phase, radius, center, onHit } = useCurtain({ isLoaded, prefersReducedMotion, avatarRef });
   // a closed iris draws nothing, so the screen stays solid until the opening starts to grow
   const mask = useTransform(radius, (value) => (value <= 0 ? "none" : irisMask(value, center.current)));
   const [line, setLine] = useState(loadingLine(0));
 
   useEffect(() => shown.set(percent), [shown, percent]);
   useEffect(() => shown.on("change", (value) => setLine(loadingLine(value))), [shown]);
-  useHeldPage(phase !== "gone");
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  useEffect(() => {
+    if (phase === "gone") onClose();
+  }, [phase, onClose]);
 
   if (phase === "gone") return null;
 
   const isLeaving = phase === "opening";
   return (
+    <dialog ref={dialogRef} aria-label="Arcade intro" onCancel={(event) => { event.preventDefault(); onClose(); }} className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0">
     <motion.div
       data-lenis-prevent
-      role="status"
       aria-busy={!isLoaded}
-      aria-label="Loading the page"
       animate={{ opacity: isLeaving && prefersReducedMotion ? 0 : 1 }}
       transition={{ duration: CROSSFADE_MS / 1000 }}
       style={{ maskImage: prefersReducedMotion ? undefined : mask, WebkitMaskImage: prefersReducedMotion ? undefined : mask }}
@@ -213,16 +203,15 @@ const Loader = () => {
       </div>
       <motion.button
         type="button"
-        onClick={open}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.6, ease: easeOutExpo }}
+        onClick={onClose}
+        autoFocus
         className="absolute right-6 bottom-6 text-xs tracking-widest text-muted transition-colors hover:text-fg"
         style={PIXEL}
       >
         SKIP ▸
       </motion.button>
     </motion.div>
+    </dialog>
   );
 };
 

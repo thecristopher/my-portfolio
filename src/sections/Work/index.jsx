@@ -1,3 +1,5 @@
+import { lazy } from "react";
+import DeferredScene from "../../components/DeferredScene";
 import { AnimatePresence } from "framer-motion";
 import SectionHeading, { Sunset } from "../../components/SectionHeading";
 import { LoadError, SkeletonLines } from "../../components/Skeleton";
@@ -6,7 +8,8 @@ import { useGetCaseStudiesQuery } from "../../api/caseStudiesApi";
 import { countUsing, splitFeatured } from "../../actions";
 import { usePickedTech } from "../../lib/stackFilter";
 import { FilterBar } from "./pieces";
-import Timeline from "./Timeline";
+import { careerSteps } from "./actions";
+const Timeline = lazy(() => import("./Timeline"));
 import Chapter from "./Chapter";
 import EarlierRoles from "./EarlierRoles";
 
@@ -16,6 +19,7 @@ const Work = () => {
   const { data: caseStudies = [] } = useGetCaseStudiesQuery();
   const { featured, earlier } = splitFeatured(projects);
   const pickedTech = usePickedTech();
+  const steps = careerSteps(projects);
 
   return (
     <section id="work" className="relative pt-28 sm:pt-40">
@@ -33,7 +37,22 @@ const Work = () => {
         {isError && projects.length === 0 && <LoadError what="the work history" />}
       </div>
 
-      {projects.length > 0 && <Timeline projects={projects} />}
+      {steps.length > 0 && (
+        <DeferredScene id="career-timeline"
+          placeholder={
+            <div aria-hidden="true"
+              className="h-(--timeline-height) [--card:min(78vw,26rem)] sm:[--card:24rem] motion-reduce:h-[23rem]"
+              style={{ "--timeline-height": `calc(100svh + max(0px, var(--card) * ${steps.length} + ${(steps.length - 1) * 24}px + 2 * max(1rem, calc((100vw - 72rem) / 2 + 1.5rem)) - 100vw) * 2.8)` }}>
+              <div className="sticky top-0 grid h-svh place-items-center px-4 motion-reduce:h-full">
+                <div className="h-48 w-full max-w-6xl rounded-3xl bg-mantle" />
+              </div>
+            </div>
+          }
+          unavailable={<ol className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-12 sm:grid-cols-2">{steps.map((step) => <li key={step.key}><a className="text-accent underline" href={`#${step.targetId}`}>{step.title} · {step.subtitle}</a></li>)}</ol>}
+        >
+          <Timeline projects={projects} />
+        </DeferredScene>
+      )}
 
       {/* always in the flow at zero height, so the filter floats over the jobs instead of shoving them down */}
       <div className="sticky top-20 z-20 h-0">

@@ -159,14 +159,15 @@ const StillCredits = () => (
  * The end of the page as the end of a game: the night falls over the beach after the sunset, and the credits roll
  * once the visitor gets here, with the sprite credits and the sign off resting on screen when they're done.
  */
-const Footer = () => {
+const Footer = ({ onReplayIntro }) => {
   const ref = useRef(null);
   const isHere = useInView(ref, { once: true, amount: 0.4 });
   const prefersReducedMotion = useReducedMotion();
+  const isVisible = useInView(ref);
 
   return (
     <footer ref={ref} className="relative overflow-hidden text-[#d9d3f0]">
-      <NightBeach isStill={prefersReducedMotion} />
+      <NightBeach isStill={prefersReducedMotion || !isVisible} />
       <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-20 sm:px-6">
         <p className="text-center text-xs tracking-[0.4em] text-[#a99fd6]" style={PIXEL}>
           THE END
@@ -174,10 +175,13 @@ const Footer = () => {
         {prefersReducedMotion ? <StillCredits /> : <RollingCredits isRolling={isHere} />}
         <div className="flex flex-col gap-3 py-8 text-xs text-[#a99fd6] sm:flex-row sm:items-center sm:justify-between">
           <p>Designed and built in Rosarito, written in Neovim.</p>
+          <div className="flex flex-wrap items-center gap-4">
+          <button type="button" onClick={onReplayIntro} className="py-3 transition-colors hover:text-white">Replay intro</button>
           <button type="button" onClick={() => scrollToEdge("top")} className="-my-3 flex items-center gap-1.5 py-3 transition-colors hover:text-white">
             Back to top
             <ArrowUp size={13} aria-hidden="true" />
           </button>
+          </div>
         </div>
       </div>
     </footer>

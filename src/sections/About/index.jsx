@@ -1,10 +1,12 @@
+import { lazy } from "react";
+import DeferredScene from "../../components/DeferredScene";
 import SectionHeading, { Sunset } from "../../components/SectionHeading";
 import ScrollWords from "../../components/ScrollWords";
 import { LoadError, SkeletonLines } from "../../components/Skeleton";
 import { useGetAboutQuery } from "../../api/aboutApi";
 import { splitParagraphs } from "../../actions";
 import Glance from "./Glance";
-import Reach from "./Reach";
+const Reach = lazy(() => import("./Reach"));
 import StoryChapters from "./StoryChapters";
 
 // the lead lights up as it's read, the rest of the story follows as chapters on a rail that fills as you go
@@ -37,7 +39,14 @@ const About = () => {
         {isLoading && <SkeletonLines lines={6} />}
         {isError && !about && <LoadError what="the story" />}
         {about && <Story description={about.description} />}
-        {about && <Reach />}
+        {about && (
+          <DeferredScene
+            placeholder={<div aria-hidden="true" className="h-[420svh] motion-reduce:h-[34rem]"><div className="sticky top-0 grid h-svh place-items-center motion-reduce:h-full"><div className="h-48 w-full rounded-3xl bg-mantle" /></div></div>}
+            unavailable={<p className="text-muted">The interactive map couldn’t load. The career history below tells the full story.</p>}
+          >
+            <Reach />
+          </DeferredScene>
+        )}
         {about && <Glance about={about} />}
       </div>
     </section>

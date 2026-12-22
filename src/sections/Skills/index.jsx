@@ -1,3 +1,5 @@
+import { lazy } from "react";
+import DeferredScene from "../../components/DeferredScene";
 import SectionHeading, { Sunset } from "../../components/SectionHeading";
 import { LoadError, SkeletonLines } from "../../components/Skeleton";
 import { useGetAboutQuery } from "../../api/aboutApi";
@@ -7,7 +9,7 @@ import { echo } from "../../lib/echo";
 import { scrollToSection } from "../../lib/smoothScroll";
 import { pickTech, usePickedTech } from "../../lib/stackFilter";
 import { groupByCategory, jobAnchor } from "./actions";
-import Orbit from "./Orbit";
+const Orbit = lazy(() => import("./Orbit"));
 import SkillCard from "./SkillCard";
 
 // a planet's "see these jobs" lights them in the work history and lands on the first one, not on the section's top
@@ -46,7 +48,12 @@ const Skills = () => {
         // room on the sides for the chips on the outer ring, which sit centered on its edge and would be cut by the
         // screen, and on top for the mission briefing
         <div className="px-7 pt-20 pb-32 sm:px-10 sm:pt-24 sm:pb-48">
-          <Orbit tools={tools} projects={projects} pickedTech={pickedTech} onPick={(tool) => showJobsUsing(tool, projects)} />
+          <DeferredScene
+            placeholder={<div aria-hidden="true" className="mx-auto aspect-square w-[min(100%,44rem,calc(100svh-16rem))] rounded-full bg-mantle" />}
+            unavailable={<a href="#skill-grid" className="text-accent underline">Explore the skills list instead</a>}
+          >
+            <Orbit tools={tools} projects={projects} pickedTech={pickedTech} onPick={(tool) => showJobsUsing(tool, projects)} />
+          </DeferredScene>
         </div>
       )}
 

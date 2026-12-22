@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { lazy, useRef, useState } from "react";
 import { motion, useMotionTemplate, useReducedMotion, useScroll } from "framer-motion";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import Magnetic from "../../components/Magnetic";
 import { LoadError, SkeletonLines } from "../../components/Skeleton";
-import Showdown from "./Showdown";
+import DeferredScene from "../../components/DeferredScene";
+const Showdown = lazy(() => import("./Showdown"));
 import Bottle from "./Bottle";
 import Sea from "./Sea";
 import { Moon, Stars } from "./Dusk";
@@ -244,7 +245,13 @@ const Email = ({ contact, onCopy, cue, cueJill }) => {
           </div>
           <Socials socials={contact.socials} cueJill={cueJill} />
         </div>
-        <Showdown cue={cue} className="lg:col-start-1 lg:row-start-1" />
+        <DeferredScene
+          className="lg:col-start-1 lg:row-start-1 pointer-events-none"
+          placeholder={<div className="h-[257px] sm:h-[386px]" aria-hidden="true" />}
+          unavailable={null}
+        >
+          <Showdown cue={cue} />
+        </DeferredScene>
       </div>
     </motion.div>
   );

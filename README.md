@@ -75,3 +75,15 @@ src/
 ```
 
 The pixel avatar (`src/components/PixelAvatar`, sprite in `src/lib/avatarSprite.js`) is off the page for now, the photo leads instead.
+
+
+## Loading and navigation
+
+The portfolio renders immediately from the committed API snapshot. The arcade introduction
+is available under **Replay intro** in the footer, rather than blocking every visit.
+The map, career timeline, skill orbit and contact game load near the viewport.
+Section links retain their hashes, work on reload, and jump over distant pinned scenes;
+reduced-motion visitors get instant navigation. CI runs lint, unit tests and a build
+from the committed snapshot without calling the production API.
+
+The shareable `?view=quick` route presents the same profile, experience, case studies, and résumé controls as a compact, non-cinematic view for hiring managers. The main portfolio and section deep links remain unchanged.

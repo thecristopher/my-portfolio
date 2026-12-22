@@ -4,7 +4,7 @@ import { useScrollRange } from "../../hooks/useScrollRange";
 import { splitWords } from "../../actions";
 import { wordWindow } from "../../lib/motion";
 
-const DIM = 0.16;
+const DIM = 0.8;
 
 const Word = ({ word, index, count, progress }) => {
   const opacity = useScrollRange(progress, wordWindow(index, count), [DIM, 1]);
@@ -40,7 +40,8 @@ const ScrollWords = ({ text, className = "", pinned = false }) => {
     return (
       <div ref={ref} className="relative h-[240svh]">
         <div className="sticky top-0 flex h-svh items-center">
-          <p className={className} aria-label={text}>
+          <p className={className}>
+            <span className="sr-only">{text}</span>
             <Words words={words} progress={scrollYProgress} />
           </p>
         </div>
@@ -49,8 +50,9 @@ const ScrollWords = ({ text, className = "", pinned = false }) => {
   }
 
   return (
-    <p ref={ref} className={className} aria-label={text}>
-      <Words words={words} progress={scrollYProgress} />
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+            <Words words={words} progress={scrollYProgress} />
     </p>
   );
 };

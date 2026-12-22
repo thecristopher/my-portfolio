@@ -17,19 +17,19 @@ const Meta = ({ repo }) => (
   <dl className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-white/70">
     {repoLanguages(repo).map((language) => (
       <div key={language} className="flex items-center gap-1.5">
-        <span className="size-2 rounded-full" style={{ background: languageColor(language) }} aria-hidden="true" />
+        <dt className="flex items-center"><span className="sr-only">Language</span><span className="size-2 rounded-full" style={{ background: languageColor(language) }} aria-hidden="true" /></dt>
         <dd>{language}</dd>
       </div>
     ))}
     <div className="flex items-center gap-1">
-      <Star size={11} aria-label="Stars" />
+      <dt><span className="sr-only">Stars</span><Star size={11} aria-hidden="true" /></dt>
       <dd className="tabular-nums">{repo.stars}</dd>
     </div>
     <div className="flex items-center gap-1">
-      <GitFork size={11} aria-label="Forks" />
+      <dt><span className="sr-only">Forks</span><GitFork size={11} aria-hidden="true" /></dt>
       <dd className="tabular-nums">{repo.forks}</dd>
     </div>
-    <dd className="text-white/45">Updated {lastPushed(repo.pushed_at)}</dd>
+    <div className="flex gap-1 text-white/75"><dt>Updated</dt><dd>{lastPushed(repo.pushed_at)}</dd></div>
   </dl>
 );
 

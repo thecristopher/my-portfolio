@@ -22,7 +22,7 @@ const MissionBrief = ({ hunt }) => {
           {/* the warning light blinks while the larva is loose, like the low energy alarm */}
           {!hunt.isDefeated && <span className="size-2 animate-pulse rounded-full bg-[#ff4d6d]" aria-hidden="true" />}
           {title}
-          <span className="flex gap-1" aria-label={`${energyLeft(hunt.hits).filter(Boolean).length} energy left`}>
+          <span role="img" className="flex gap-1" aria-label={`${energyLeft(hunt.hits).filter(Boolean).length} energy left`}>
             {energyLeft(hunt.hits).map((isLeft, index) => (
               <span key={index} className={`size-2.5 rounded-sm transition-colors ${isLeft ? "bg-[#ff4d6d]" : "bg-white/20"}`} />
             ))}
