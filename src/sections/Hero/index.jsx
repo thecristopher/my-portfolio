@@ -35,6 +35,7 @@ const Actions = ({ onPhoto = false }) => (
     <a href="#contact" className={`px-2 py-3 text-sm font-medium underline-offset-4 hover:underline ${onPhoto ? "text-glow" : "text-fg"}`}>
       Get in touch
     </a>
+    {!onPhoto && <a href="?view=quick" className="px-2 py-3 text-sm font-medium text-fg underline underline-offset-4">Quick view</a>}
   </div>
 );
 

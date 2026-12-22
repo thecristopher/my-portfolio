@@ -49,6 +49,7 @@ const SectionMenu = ({ sections, activeId, onClose }) => {
           </a>
         </li>
       ))}
+      <li><a href="?view=quick" className="block border-b border-line py-4 text-2xl font-semibold tracking-tight text-muted hover:text-fg">Quick view</a></li>
       <li>
         <button
           type="button"
@@ -126,6 +127,7 @@ const Nav = ({ sections, activeId }) => {
           {sections.map((section) => (
             <SectionLink key={section.id} section={section} isActive={activeId === section.id} />
           ))}
+          <li><a href="?view=quick" className="block rounded-full px-2 py-2 text-[13px] whitespace-nowrap text-muted hover:text-fg">Quick view</a></li>
         </ul>
 
         <div className="ml-auto flex items-center gap-1 lg:ml-0">

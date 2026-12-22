@@ -17,11 +17,12 @@ import { usePageLinks } from "./api/navBarApi";
 import { sectionIdFromUrl } from "./actions";
 
 const Loader = lazy(() => import("./components/Loader"));
+const QuickView = lazy(() => import("./components/QuickView"));
 
 const SECTIONS = { home: Hero, about: About, work: Work, skills: Skills, github: GitHub, contact: Contact };
 
 /** The portfolio paints immediately. The arcade intro is an optional replay. */
-const App = () => {
+const Portfolio = () => {
   const [showIntro, setShowIntro] = useState(false);
   const links = usePageLinks();
   const sections = useMemo(
@@ -50,6 +51,20 @@ const App = () => {
       <Toast />
       <Resume />
       {showIntro && <Suspense fallback={null}><Loader onClose={() => setShowIntro(false)} /></Suspense>}
+    </MotionConfig>
+  );
+};
+
+const App = () => {
+  const isQuickView = new URLSearchParams(window.location.search).get("view") === "quick";
+  if (!isQuickView) return <Portfolio />;
+  return (
+    <MotionConfig reducedMotion="always">
+      <Suspense fallback={<main className="mx-auto max-w-5xl px-4 py-16"><h1 className="text-3xl font-semibold">Cristopher Cervantes</h1><p className="mt-2 text-muted">Loading quick view…</p></main>}>
+        <QuickView />
+      </Suspense>
+      <Toast />
+      <Resume />
     </MotionConfig>
   );
 };
