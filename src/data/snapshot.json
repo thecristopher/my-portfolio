@@ -520,5 +520,104 @@
         }
       ]
     }
+  ],
+  "getRepos": [
+    {
+      "name": "nvim-config",
+      "url": "https://github.com/thecristopher/nvim-config",
+      "pitch": "A Neovim config shaped like a tree whose branches are worlds. Every week it wakes up in a different one: the Lands Between, Raccoon City, or any franchise you add as a lore folder. The colors, the words, the sounds, the…",
+      "language": "Lua",
+      "languages": [
+        "Lua"
+      ],
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-12-22T07:01:59Z"
+    },
+    {
+      "name": "my-portfolio",
+      "url": "https://github.com/thecristopher/my-portfolio",
+      "pitch": "My personal portfolio, laid out like an Apple product page: huge type, scenes that pin while you scroll through them, and light and dark mode that follow your system until you pick one.",
+      "language": "JavaScript",
+      "languages": [
+        "JavaScript"
+      ],
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-11-08T22:45:14Z"
+    },
+    {
+      "name": "canon-open-webcam",
+      "url": "https://github.com/thecristopher/canon-open-webcam",
+      "pitch": "Use a Canon EOS camera (built and tested on a Rebel T7 / 2000D / 1500D) as a webcam on macOS and Windows, for free, with nothing in the way. One small native app talks to the camera over USB and feeds the picture…",
+      "language": "Rust",
+      "languages": [
+        "Rust",
+        "Swift"
+      ],
+      "stars": 1,
+      "forks": 0,
+      "pushed_at": "2026-10-15T16:32:04Z"
+    },
+    {
+      "name": "yggdrasil",
+      "url": "https://github.com/thecristopher/yggdrasil",
+      "pitch": "The most cinematic coding editor you'll ever see. ",
+      "language": null,
+      "languages": [],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-21T21:38:37Z"
+    },
+    {
+      "name": "my-portfolio-service",
+      "url": "https://github.com/thecristopher/my-portfolio-service",
+      "pitch": "The FastAPI backend that feeds cristophercervantes.com. It serves the bio, work history, skills, navigation and contact info as JSON, my GitHub repos pitched by their READMEs.",
+      "language": "Python",
+      "languages": [
+        "Python"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-09T18:24:53Z"
+    },
+    {
+      "name": "back-to-basics",
+      "url": "https://github.com/thecristopher/back-to-basics",
+      "pitch": "Daily coding drills in your terminal, forged by Claude to fit you and graded by real tests.",
+      "language": "JavaScript",
+      "languages": [
+        "JavaScript",
+        "Lua"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-12-01T14:20:15Z"
+    },
+    {
+      "name": "lumen-launcher",
+      "url": "https://github.com/thecristopher/lumen-launcher",
+      "pitch": "A calm, tvOS inspired home screen for Fire TV and Android TV. Big rounded tiles that tilt and catch the light when focused, a backdrop that takes the color of the app you are on, and nothing trying to sell you anything.",
+      "language": "Kotlin",
+      "languages": [
+        "Kotlin",
+        "HTML"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-11-03T06:02:31Z"
+    },
+    {
+      "name": "lightsync",
+      "url": "https://github.com/thecristopher/lightsync",
+      "pitch": "Your Govee lights follow what's on your screen, like DreamView, but for every Govee light with Wi-Fi (LAN Control) or Bluetooth, not just the handful the Govee app allows. Everything stays on your network: no cloud, no…",
+      "language": "Rust",
+      "languages": [
+        "Rust"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "pushed_at": "2026-10-12T18:12:20Z"
+    }
   ]
 }

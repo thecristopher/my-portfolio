@@ -74,6 +74,8 @@ const Itinerary = ({ journey, times, progress }) => {
       ref={strip}
       className="no-scrollbar relative mt-14 overflow-x-auto md:mt-0"
       style={isClipped ? { maskImage: EDGE_FADE } : undefined}
+      tabIndex={isClipped ? 0 : undefined}
+      role="region"
       aria-label="Every job I held, oldest first, and the city it was in"
     >
       <div className="relative min-w-[44rem]">

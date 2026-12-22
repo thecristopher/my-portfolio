@@ -5,50 +5,34 @@ import portrait from "../../assets/images/portrait.jpg";
 import Magnetic from "../../components/Magnetic";
 import { useScrollRange } from "../../hooks/useScrollRange";
 import { useGetAboutQuery } from "../../api/aboutApi";
-import { easeOutExpo } from "../../lib/motion";
 import { HERO_BEATS, headlineStory } from "./actions";
 import Aurora from "./Aurora";
 import Name from "./Name";
 import Sunrise from "./Sunrise";
-import { useEntrance } from "./useEntrance";
 import { useLetterWeights } from "./useLetterWeights";
 
 const FALLBACK = { role: "Engineering Manager & Tech Lead", story: "Nine years of shipping software from a beach town in Baja to people all over the world." };
 
-const RISE_HIDDEN = { opacity: 0, y: 28, filter: "blur(10px)" };
-const RISE_SHOWN = { opacity: 1, y: 0, filter: "blur(0px)" };
-
-// rises into place once the opening may start
-const riseIn = (delay, hasStarted) => ({
-  initial: RISE_HIDDEN,
-  animate: hasStarted ? RISE_SHOWN : RISE_HIDDEN,
-  transition: { duration: 1.3, delay, ease: easeOutExpo },
-});
-
-// the name, huge, before the photo takes over the stage
-const Title = ({ role, register, hasStarted, style }) => (
-  <motion.div style={style} className="absolute inset-x-0 top-[15svh] flex flex-col items-center gap-4 px-4 text-center sm:top-[13svh]">
-    <motion.p {...riseIn(0.3, hasStarted)} className="text-base font-medium text-muted sm:text-lg">
-      {role}
-    </motion.p>
-    <Name register={register} hasStarted={hasStarted} />
+// The title and two direct routes are available on the first frame.
+const Title = ({ role, register, style, actionVisibility }) => (
+  <motion.div style={style} className="absolute inset-x-0 top-[15svh] z-20 pointer-events-none flex flex-col items-center gap-3 px-4 text-center sm:top-[13svh] sm:gap-4">
+    <p className="text-base font-medium text-muted sm:text-lg">{role}</p>
+    <Name register={register} />
+    <motion.div className="pointer-events-auto" style={{ visibility: actionVisibility }}>
+      <Actions />
+    </motion.div>
   </motion.div>
 );
 
-// the way in once the photo has the stage: the work, or straight to the inbox
-const Actions = () => (
-  <div className="flex flex-wrap items-center gap-3">
+const Actions = ({ onPhoto = false }) => (
+  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
     <Magnetic>
-      <a
-        href="#work"
-        onClick={(event) => event.stopPropagation()}
-        className="group inline-flex items-center gap-2 rounded-full bg-stage-fg px-5 py-3 text-sm font-semibold text-stage transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98]"
-      >
+      <a href="#work" className={`group inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-transform duration-300 hover:scale-[1.03] active:scale-[0.98] ${onPhoto ? "bg-stage-fg text-stage" : "bg-fg text-ink"}`}>
         See the work
-        <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+        <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5" />
       </a>
     </Magnetic>
-    <a href="#contact" onClick={(event) => event.stopPropagation()} className="px-2 py-3 text-sm font-medium text-glow underline-offset-4 hover:underline">
+    <a href="#contact" className={`px-2 py-3 text-sm font-medium underline-offset-4 hover:underline ${onPhoto ? "text-glow" : "text-fg"}`}>
       Get in touch
     </a>
   </div>
@@ -56,7 +40,7 @@ const Actions = () => (
 
 // what the photo says once it fills the stage, laid over its darkest corner. on a phone that corner is his face, so a
 // shade rises behind the words to keep them readable over it
-const Caption = ({ about, story, style }) => (
+const Caption = ({ about, story, style, showActions = true }) => (
   <motion.div
     style={style}
     className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-5 bg-gradient-to-t from-black/75 via-black/45 to-transparent p-6 pt-24 text-stage-fg sm:bg-none sm:p-10"
@@ -65,7 +49,7 @@ const Caption = ({ about, story, style }) => (
       {about?.location ?? "Rosarito, Mexico"} · {about?.years_of_experience ?? 9}+ years shipping
     </p>
     <p className="max-w-xl text-[clamp(1.5rem,3.4vw,2.6rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">{story}</p>
-    <Actions />
+    {showActions && <Actions onPhoto />}
   </motion.div>
 );
 
@@ -106,9 +90,10 @@ const StillHero = ({ about, role, story }) => (
       <span className="block text-base font-medium tracking-normal text-muted sm:text-lg">{role}</span>
       Cristopher <span className="text-sunset">Cervantes.</span>
     </h1>
+    <Actions />
     <div className="relative aspect-square w-full max-w-xl overflow-hidden rounded-[2rem] bg-stage text-left">
       <Photo />
-      <Caption about={about} story={story} />
+      <Caption about={about} story={story} showActions={false} />
     </div>
   </section>
 );
@@ -124,7 +109,6 @@ const Hero = () => {
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const { grow, title, caption, stage, sunrise } = HERO_BEATS;
-  const hasStarted = useEntrance();
   const sunriseProgress = useScrollRange(scrollYProgress, sunrise, [0, 1]);
 
   const photoScale = useScrollRange(scrollYProgress, grow, [0.5, 1]);
@@ -138,7 +122,8 @@ const Hero = () => {
   const captionOpacity = useScrollRange(scrollYProgress, caption, [0, 1]);
   const captionY = useScrollRange(scrollYProgress, caption, [40, 0]);
   // the buttons only take clicks once they can be seen
-  const captionClicks = useTransform(captionOpacity, (opacity) => (opacity > 0.6 ? "auto" : "none"));
+  const captionVisibility = useTransform(captionOpacity, (opacity) => (opacity > 0.6 ? "visible" : "hidden"));
+  const titleActionVisibility = useTransform(titleOpacity, (opacity) => (opacity > 0.6 ? "visible" : "hidden"));
   const letterWeights = useLetterWeights();
   const cueOpacity = useScrollRange(scrollYProgress, [0, 0.06], [1, 0]);
   const exitFade = useScrollRange(scrollYProgress, HERO_BEATS.exit, [0, 1]);
@@ -154,17 +139,17 @@ const Hero = () => {
         <Aurora />
         <Sunrise progress={sunriseProgress} />
         <motion.div style={{ clipPath: stageReveal }} className="absolute inset-0 bg-stage" aria-hidden="true" />
-        <Title role={role} register={letterWeights.register} hasStarted={hasStarted} style={{ opacity: titleOpacity, y: titleY, filter: titleBlur }} />
+        <Title role={role} register={letterWeights.register} actionVisibility={titleActionVisibility} style={{ opacity: titleOpacity, y: titleY, filter: titleBlur }} />
         <div className="absolute inset-0 z-10 grid place-items-center px-4 pt-14">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: hasStarted ? 1 : 0 }} transition={{ duration: 1.4, delay: 0.7, ease: easeOutExpo }}>
+          <div>
             <motion.div
               style={{ scale: photoScale, y: photoY, borderRadius: photoRadius }}
               className="relative aspect-square w-[min(92vw,calc(100svh-6rem))] overflow-hidden bg-stage shadow-2xl"
             >
               <Photo shadeStyle={{ opacity: captionOpacity }} />
-              <Caption about={about} story={story} style={{ opacity: captionOpacity, y: captionY, pointerEvents: captionClicks }} />
+              <Caption about={about} story={story} style={{ opacity: captionOpacity, y: captionY, visibility: captionVisibility }} />
             </motion.div>
-          </motion.div>
+          </div>
         </div>
         <ScrollCue style={{ opacity: cueOpacity }} />
         {/* the green stage would leave on a hard edge against the page, most of all in light theme, so its bottom melts

@@ -2,6 +2,8 @@
 // the API answers (Railway can take a few seconds to wake up). runs before every build and never fails one: if
 // the API can't be reached, the snapshot already in the repo stays as it is
 import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
 
 const SNAPSHOT = new URL("../src/data/snapshot.json", import.meta.url);
 // the cache key RTK Query keeps each endpoint under, and where the API serves it
@@ -14,7 +16,7 @@ const ENDPOINTS = {
   getRepos: "/github/repos",
 };
 
-const apiUrl = process.env.VITE_API_URL;
+const apiUrl = process.env.VITE_API_URL || loadEnv("production", fileURLToPath(new URL("..", import.meta.url)), "VITE_").VITE_API_URL;
 const previous = JSON.parse(await readFile(SNAPSHOT, "utf8").catch(() => "{}"));
 
 if (!apiUrl) {
@@ -29,11 +31,16 @@ const fetchJson = async (path) => {
 };
 
 const next = { ...previous };
-for (const [endpoint, path] of Object.entries(ENDPOINTS)) {
-  try {
-    next[endpoint] = await fetchJson(path);
-  } catch (error) {
-    console.warn(`snapshot: kept the saved ${endpoint}, ${error.message}`);
+const entries = Object.entries(ENDPOINTS);
+const results = await Promise.allSettled(entries.map(([, path]) => fetchJson(path)));
+for (const [index, result] of results.entries()) {
+  const [endpoint] = entries[index];
+  // Keep the previous good snapshot if an upstream response is an error or malformed.
+  const isList = ["getNavBar", "getProjects", "getCaseStudies", "getRepos"].includes(endpoint);
+  if (result.status === "fulfilled" && (isList ? Array.isArray(result.value) : result.value && typeof result.value === "object" && !Array.isArray(result.value))) {
+    next[endpoint] = result.value;
+  } else {
+    console.warn(`snapshot: kept the saved ${endpoint}, ${result.status === "rejected" ? result.reason.message : "unexpected response shape"}`);
   }
 }
 

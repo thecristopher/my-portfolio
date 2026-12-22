@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
 import { Download, Menu, Moon, Sun, X } from "lucide-react";
 import { easeOutExpo } from "../../lib/motion";
-import { usePageReady } from "../../lib/pageReady";
 import { exportResume } from "../../lib/resume/exportResume";
 import { otherTheme, setTheme, useTheme } from "../../lib/theme";
 
@@ -13,7 +12,7 @@ const SectionLink = ({ section, isActive }) => (
     )}
     <a
       href={`#${section.id}`}
-      aria-current={isActive ? "true" : undefined}
+      aria-current={isActive ? "location" : undefined}
       className={`relative block rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-colors ${isActive ? "text-fg" : "text-muted hover:text-fg"}`}
     >
       {section.title}
@@ -43,7 +42,7 @@ const SectionMenu = ({ sections, activeId, onClose }) => {
           <a
             href={`#${section.id}`}
             onClick={onClose}
-            aria-current={activeId === section.id ? "true" : undefined}
+            aria-current={activeId === section.id ? "location" : undefined}
             className={`block border-b border-line py-4 text-2xl font-semibold tracking-tight transition-colors ${activeId === section.id ? "text-fg" : "text-muted"}`}
           >
             {section.title}
@@ -74,7 +73,7 @@ const ThemeToggle = () => {
     <button
       type="button"
       onClick={() => setTheme(next)}
-      className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-fg"
+      className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-fg"
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
     >
@@ -112,14 +111,10 @@ const Nav = ({ sections, activeId }) => {
   useMotionValueEvent(scrollY, "change", (latest) => setIsScrolled(latest > 24));
   const closeMenu = () => setIsMenuOpen(false);
   const isFrosted = isScrolled || isMenuOpen;
-  // the bar drops in with the rest of the opening, once the loader's iris starts to open, not behind it
-  const isPageReady = usePageReady();
 
   return (
     <motion.header
-      initial={{ y: -40, opacity: 0 }}
-      animate={isPageReady ? { y: 0, opacity: 1 } : { y: -40, opacity: 0 }}
-      transition={{ duration: 1, delay: 0.2, ease: easeOutExpo }}
+      initial={false}
       className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-500 ${isFrosted ? "glass border-line" : "border-transparent"}`}
     >
       <nav className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6" aria-label="Sections">
@@ -145,7 +140,7 @@ const Nav = ({ sections, activeId }) => {
           </button>
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-fg lg:hidden"
+            className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-fg lg:hidden"
             onClick={() => setIsMenuOpen((open) => !open)}
             aria-expanded={isMenuOpen}
             aria-controls="section-menu"

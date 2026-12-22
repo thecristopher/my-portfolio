@@ -125,7 +125,7 @@ const Overworld = ({ steps }) => {
   const isFinal = world.index === steps.length - 1;
 
   return (
-    <div id="career-timeline" ref={sectionRef} style={{ height }} className="relative">
+    <div ref={sectionRef} style={{ height }} className="relative">
       <div className="sticky top-0 flex h-svh flex-col justify-center gap-8 overflow-hidden pt-14">
         {/* on the narrowest phones the chest count drops under the heading, so the heading keeps the full width */}
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-x-6 gap-y-3 px-4 sm:px-6">
@@ -170,7 +170,7 @@ const Timeline = ({ projects }) => {
   if (!prefersReducedMotion) return <Overworld steps={steps} />;
 
   return (
-    <div id="career-timeline" className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pb-12 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pb-12 sm:px-6">
       <Heading />
       <ol className="no-scrollbar flex gap-6 overflow-x-auto pb-4">
         {steps.map((step, index) => (

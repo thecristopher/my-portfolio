@@ -1,8 +1,7 @@
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
-import Loader from "./components/Loader";
 import Toast from "./components/Toast";
 import Resume from "./components/Resume";
 import Hero from "./sections/Hero";
@@ -17,10 +16,13 @@ import { useActiveSection } from "./hooks/useActiveSection";
 import { usePageLinks } from "./api/navBarApi";
 import { sectionIdFromUrl } from "./actions";
 
+const Loader = lazy(() => import("./components/Loader"));
+
 const SECTIONS = { home: Hero, about: About, work: Work, skills: Skills, github: GitHub, contact: Contact };
 
-/** The page: the loader first, then a glass bar on top and one scene per section in between. */
+/** The portfolio paints immediately. The arcade intro is an optional replay. */
 const App = () => {
+  const [showIntro, setShowIntro] = useState(false);
   const links = usePageLinks();
   const sections = useMemo(
     () => links.map((link) => ({ id: sectionIdFromUrl(link.url), title: link.title })).filter((section) => SECTIONS[section.id]),
@@ -44,10 +46,10 @@ const App = () => {
           return <Section key={id} />;
         })}
       </main>
-      <Footer />
+      <Footer onReplayIntro={() => setShowIntro(true)} />
       <Toast />
       <Resume />
-      <Loader />
+      {showIntro && <Suspense fallback={null}><Loader onClose={() => setShowIntro(false)} /></Suspense>}
     </MotionConfig>
   );
 };
